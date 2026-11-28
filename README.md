@@ -17,25 +17,25 @@ A clean, local-first Android journal for capturing everyday thoughts.
 
 The dashboard keeps recent notes together in a warm, uncluttered journal view.
 
-![NotesApp dashboard with the journal and recent notes](screenshots/Screenshot_Dashboard.png)
+<p align="center"><img src="screenshots/Screenshot_Dashboard.png" alt="NotesApp dashboard with the journal and recent notes" width="280"></p>
 
 ### Start a note
 
 The add-note form gives each new thought a title and space for its details.
 
-![Add a note form ready for input](screenshots/Screenshot_addNote.png)
+<p align="center"><img src="screenshots/Screenshot_addNote.png" alt="Add a note form ready for input" width="280"></p>
 
 ### Write it down
 
 The composing view shows a note taking shape before it is saved.
 
-![A note being composed in the Add a note form](screenshots/Screenshot_adding.png)
+<p align="center"><img src="screenshots/Screenshot_adding.png" alt="A note being composed in the Add a note form" width="280"></p>
 
 ### Keep it close
 
 Saved notes appear in the journal so they are easy to scan later.
 
-![NotesApp journal displaying saved notes](screenshots/Screenshot_display.png)
+<p align="center"><img src="screenshots/Screenshot_display.png" alt="NotesApp journal displaying saved notes" width="280"></p>
 
 ## What it does
 

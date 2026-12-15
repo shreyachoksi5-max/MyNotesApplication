@@ -34,37 +34,37 @@ NotesApp demonstrates create, read, update, and delete operations backed by a lo
 
 The home screen shows saved notes in newest-first order.
 
-<p align="center"><img src="screenshots/Screenshot_Dashboard.png" alt="NotesApp journal dashboard" width="360"></p>
+<p align="center"><img src="./screenshots/Screenshot_Dashboard.png" alt="NotesApp journal dashboard" width="320"></p>
 
 ### Add a note
 
 Create a note with a required title and body.
 
-![Add a note form](./screenshots/Screenshot_addNote.png)
+<p align="center"><img src="./screenshots/Screenshot_addNote.png" alt="Add a note form" width="320"></p>
 
 ### Compose and save
 
 Enter the note content and save it to the local database.
 
-![Composing a note before saving](./screenshots/Screenshot_adding.png)
+<p align="center"><img src="./screenshots/Screenshot_adding.png" alt="Composing a note before saving" width="320"></p>
 
 ### App restart and persistent data
 
 After closing and reopening the app, notes saved earlier are still available in the Room-backed journal.
 
-![Journal showing saved notes after reopening](./screenshots/Screenshot_display.png)
+<p align="center"><img src="./screenshots/Screenshot_display.png" alt="Journal showing saved notes after reopening" width="320"></p>
 
 ### Update a note
 
 The edit form loads the selected note so its title and body can be changed and saved.
 
-![Edit note dialog with existing content](./screenshots/Screenshot_update.png)
+<p align="center"><img src="./screenshots/Screenshot_update.png" alt="Edit note dialog with existing content" width="320"></p>
 
 ### Delete a note
 
 The confirmation dialog identifies the selected note and allows the user to cancel or confirm deletion.
 
-![Delete note confirmation dialog](./screenshots/Screenshot_delete.png)
+<p align="center"><img src="./screenshots/Screenshot_delete.png" alt="Delete note confirmation dialog" width="320"></p>
 
 ## Features
 

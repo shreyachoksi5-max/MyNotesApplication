@@ -21,16 +21,26 @@ class NoteViewModel(
     fun addNote(title: String, body: String) {
         val cleanTitle = title.trim()
         val cleanBody = body.trim()
-
         if (cleanTitle.isBlank()) return
 
         viewModelScope.launch {
-            repository.addNote(
-                Note(
-                    title = cleanTitle,
-                    body = cleanBody
-                )
-            )
+            repository.addNote(Note(title = cleanTitle, body = cleanBody))
+        }
+    }
+
+    fun updateNote(note: Note, title: String, body: String) {
+        val cleanTitle = title.trim()
+        val cleanBody = body.trim()
+        if (cleanTitle.isBlank()) return
+
+        viewModelScope.launch {
+            repository.updateNote(note.copy(title = cleanTitle, body = cleanBody))
+        }
+    }
+
+    fun deleteNote(note: Note) {
+        viewModelScope.launch {
+            repository.deleteNote(note)
         }
     }
 }

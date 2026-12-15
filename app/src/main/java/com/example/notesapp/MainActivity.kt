@@ -1,94 +1,108 @@
 package com.example.notesapp
 
-
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Card
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.notesapp.ui.theme.NotesAppTheme
+import androidx.activity.viewModels
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.activity.viewModels
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.example.notesapp.ui.theme.NotesAppTheme
+
 class MainActivity : ComponentActivity() {
     private val noteViewModel: NoteViewModel by viewModels {
         val database = NotesDatabase.getDatabase(application)
-        val repository = NoteRepository(database.noteDao())
-        NoteViewModelFactory(repository)
+        NoteViewModelFactory(NoteRepository(database.noteDao()))
     }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             NotesAppTheme {
                 val notes by noteViewModel.notes.collectAsState()
-
-                NotesApp(notes = notes, onAddNote = noteViewModel::addNote)
+                NotesApp(
+                    notes = notes,
+                    onAddNote = noteViewModel::addNote,
+                    onUpdateNote = noteViewModel::updateNote,
+                    onDeleteNote = noteViewModel::deleteNote
+                )
             }
         }
     }
 }
 
-
-
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun NotesApp(notes: List<Note>,onAddNote: (String, String) -> Unit) {
-    var showAddDialog by remember { mutableStateOf(false) }
+fun NotesApp(
+    notes: List<Note>,
+    onAddNote: (String, String) -> Unit,
+    onUpdateNote: (Note, String, String) -> Unit,
+    onDeleteNote: (Note) -> Unit
+) {
+    var showEditor by remember { mutableStateOf(false) }
     var title by remember { mutableStateOf("") }
     var body by remember { mutableStateOf("") }
+    var editingNote by remember { mutableStateOf<Note?>(null) }
+    var notePendingDeletion by remember { mutableStateOf<Note?>(null) }
+
     val paper = Color(0xFFF4F0E7)
     val ink = Color(0xFF172B36)
+    val mutedInk = Color(0xFF68736F)
     val accents = listOf(
         Color(0xFFE2A84B),
         Color(0xFF71958B),
         Color(0xFFD47C63)
     )
 
+    fun closeEditor() {
+        showEditor = false
+        editingNote = null
+        title = ""
+        body = ""
+    }
+
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         containerColor = paper,
-                topBar = {
+        topBar = {
             TopAppBar(
                 title = {
                     Text(
@@ -102,13 +116,18 @@ fun NotesApp(notes: List<Note>,onAddNote: (String, String) -> Unit) {
                 )
             )
         },
-                        floatingActionButton = {
-                    FloatingActionButton(
-                        onClick = { showAddDialog = true }
-                    ) {
-                        Text("+")
-                    }
-                },
+        floatingActionButton = {
+            FloatingActionButton(
+                onClick = {
+                    editingNote = null
+                    title = ""
+                    body = ""
+                    showEditor = true
+                }
+            ) {
+                Text("Add")
+            }
+        }
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -165,7 +184,7 @@ fun NotesApp(notes: List<Note>,onAddNote: (String, String) -> Unit) {
             Text(
                 text = "RECENT NOTES",
                 style = MaterialTheme.typography.labelLarge,
-                color = Color(0xFF68736F),
+                color = mutedInk,
                 fontWeight = FontWeight.Bold
             )
 
@@ -175,10 +194,11 @@ fun NotesApp(notes: List<Note>,onAddNote: (String, String) -> Unit) {
                 Text(
                     text = "Your first thought can go here.",
                     style = MaterialTheme.typography.bodyLarge,
-                    color = Color(0xFF68736F)
+                    color = mutedInk
                 )
             } else {
                 LazyColumn(
+                    modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                     contentPadding = PaddingValues(bottom = 20.dp)
                 ) {
@@ -186,6 +206,7 @@ fun NotesApp(notes: List<Note>,onAddNote: (String, String) -> Unit) {
                         items = notes,
                         key = { _, note -> note.id }
                     ) { index, note ->
+                        val accent = accents[index % accents.size]
                         Card(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(20.dp),
@@ -200,8 +221,8 @@ fun NotesApp(notes: List<Note>,onAddNote: (String, String) -> Unit) {
                                 Box(
                                     modifier = Modifier
                                         .width(7.dp)
-                                        .height(104.dp)
-                                        .background(accents[index % accents.size])
+                                        .height(124.dp)
+                                        .background(accent)
                                 )
 
                                 Column(
@@ -212,7 +233,7 @@ fun NotesApp(notes: List<Note>,onAddNote: (String, String) -> Unit) {
                                     Text(
                                         text = "ENTRY ${note.id.toString().padStart(2, '0')}",
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = accents[index % accents.size],
+                                        color = accent,
                                         fontWeight = FontWeight.Bold
                                     )
 
@@ -228,12 +249,33 @@ fun NotesApp(notes: List<Note>,onAddNote: (String, String) -> Unit) {
                                     Spacer(modifier = Modifier.height(4.dp))
 
                                     Text(
-                                        text = note.body,
+                                        text = note.body.ifBlank { "No additional details." },
                                         style = MaterialTheme.typography.bodyMedium,
-                                        color = Color(0xFF68736F),
+                                        color = mutedInk,
                                         maxLines = 2,
                                         overflow = TextOverflow.Ellipsis
                                     )
+
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.End
+                                    ) {
+                                        TextButton(
+                                            onClick = {
+                                                editingNote = note
+                                                title = note.title
+                                                body = note.body
+                                                showEditor = true
+                                            }
+                                        ) {
+                                            Text("Edit")
+                                        }
+                                        TextButton(
+                                            onClick = { notePendingDeletion = note }
+                                        ) {
+                                            Text("Delete")
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -242,10 +284,12 @@ fun NotesApp(notes: List<Note>,onAddNote: (String, String) -> Unit) {
             }
         }
     }
-    if (showAddDialog) {
+
+    if (showEditor) {
+        val isEditing = editingNote != null
         AlertDialog(
-            onDismissRequest = { showAddDialog = false },
-            title = { Text("Add a note") },
+            onDismissRequest = { closeEditor() },
+            title = { Text(if (isEditing) "Edit note" else "Add a note") },
             text = {
                 Column {
                     OutlinedTextField(
@@ -266,20 +310,44 @@ fun NotesApp(notes: List<Note>,onAddNote: (String, String) -> Unit) {
             confirmButton = {
                 TextButton(
                     onClick = {
-                        onAddNote(title, body)
-                        title = ""
-                        body = ""
-                        showAddDialog = false
+                        val note = editingNote
+                        if (note == null) {
+                            onAddNote(title, body)
+                        } else {
+                            onUpdateNote(note, title, body)
+                        }
+                        closeEditor()
                     },
                     enabled = title.isNotBlank()
                 ) {
-                    Text("Save")
+                    Text(if (isEditing) "Save changes" else "Save")
                 }
             },
             dismissButton = {
+                TextButton(onClick = { closeEditor() }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
+
+    notePendingDeletion?.let { note ->
+        AlertDialog(
+            onDismissRequest = { notePendingDeletion = null },
+            title = { Text("Delete note?") },
+            text = { Text("\"${note.title}\" will be removed from your notes.") },
+            confirmButton = {
                 TextButton(
-                    onClick = { showAddDialog = false }
+                    onClick = {
+                        onDeleteNote(note)
+                        notePendingDeletion = null
+                    }
                 ) {
+                    Text("Delete")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { notePendingDeletion = null }) {
                     Text("Cancel")
                 }
             }

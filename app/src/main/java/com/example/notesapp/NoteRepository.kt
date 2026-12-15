@@ -10,4 +10,12 @@ class NoteRepository(
     suspend fun addNote(note: Note) {
         noteDao.insert(note)
     }
+
+    suspend fun updateNote(note: Note) {
+        noteDao.update(note)
+    }
+
+    suspend fun deleteNote(note: Note) {
+        noteDao.delete(note)
+    }
 }

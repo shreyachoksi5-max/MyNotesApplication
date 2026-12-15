@@ -24,6 +24,8 @@ NotesApp demonstrates create, read, update, and delete operations backed by a lo
 3. **Screenshots:**
    - [Adding a note](screenshots/Screenshot_adding.png) shows a note entered and ready to save.
    - [App restart with persistent data](screenshots/Screenshot_display.png) shows saved notes available after reopening the app.
+   - [Updating a note](screenshots/Screenshot_update.svg) shows the note editor with the existing values loaded.
+   - [Deleting a note](screenshots/Screenshot_delete.svg) shows the confirmation prompt before deletion.
 4. **Database architecture:** this README explains the Room entity, DAO, repository, ViewModel, database, and migration flow below.
 
 ## Screenshots
@@ -51,6 +53,18 @@ Enter the note content and save it to the local database.
 After closing and reopening the app, notes saved earlier are still available in the Room-backed journal.
 
 <p align="center"><img src="screenshots/Screenshot_display.png" alt="Journal showing saved notes" width="280"></p>
+
+### Update a note
+
+The edit form loads the selected note so its title and body can be changed and saved.
+
+<p align="center"><img src="screenshots/Screenshot_update.svg" alt="Edit note dialog with existing content" width="280"></p>
+
+### Delete a note
+
+The confirmation dialog identifies the selected note and allows the user to cancel or confirm deletion.
+
+<p align="center"><img src="screenshots/Screenshot_delete.svg" alt="Delete note confirmation dialog" width="280"></p>
 
 ## Features
 

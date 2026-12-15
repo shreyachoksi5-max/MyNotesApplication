@@ -17,6 +17,15 @@ A local-first notes app built with Kotlin, Jetpack Compose, and Room.
 
 NotesApp demonstrates create, read, update, and delete operations backed by a local Room database. Notes remain stored on the device across app restarts.
 
+## Deliverables
+
+1. **Complete Android project:** the Kotlin and Jetpack Compose project is maintained in the [GitHub repository](https://github.com/shreyachoksi5-max/MyNotesApplication).
+2. **Working Room-based Notes app:** add, read, edit, and delete notes with local persistence.
+3. **Screenshots:**
+   - [Adding a note](screenshots/Screenshot_adding.png) shows a note entered and ready to save.
+   - [App restart with persistent data](screenshots/Screenshot_display.png) shows saved notes available after reopening the app.
+4. **Database architecture:** this README explains the Room entity, DAO, repository, ViewModel, database, and migration flow below.
+
 ## Screenshots
 
 ### Journal
@@ -37,9 +46,9 @@ Enter the note content and save it to the local database.
 
 <p align="center"><img src="screenshots/Screenshot_adding.png" alt="Composing a note before saving" width="280"></p>
 
-### Saved notes
+### App restart and persistent data
 
-Saved notes appear in the journal and are available for editing or deletion.
+After closing and reopening the app, notes saved earlier are still available in the Room-backed journal.
 
 <p align="center"><img src="screenshots/Screenshot_display.png" alt="Journal showing saved notes" width="280"></p>
 

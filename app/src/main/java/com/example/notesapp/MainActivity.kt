@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -44,7 +45,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import com.example.notesapp.ui.theme.NotesAppTheme
+
+private const val MAX_TITLE_LENGTH = 80
+private const val MAX_BODY_LENGTH = 2_000
 
 class MainActivity : ComponentActivity() {
     private val noteViewModel: NoteViewModel by viewModels {
@@ -221,7 +228,7 @@ fun NotesApp(
                                 Box(
                                     modifier = Modifier
                                         .width(7.dp)
-                                        .height(124.dp)
+                                        .fillMaxHeight()
                                         .background(accent)
                                 )
 
@@ -249,11 +256,21 @@ fun NotesApp(
                                     Spacer(modifier = Modifier.height(4.dp))
 
                                     Text(
-                                        text = note.body.ifBlank { "No additional details." },
+                                        text = note.body,
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = mutedInk,
                                         maxLines = 2,
                                         overflow = TextOverflow.Ellipsis
+                                    )
+
+                                    Text(
+                                        text = if (note.createdAt > 0L) {
+                                            "Saved ${SimpleDateFormat("MMM d, yyyy · h:mm a", Locale.getDefault()).format(Date(note.createdAt))}"
+                                        } else {
+                                            "Saved earlier"
+                                        },
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = mutedInk
                                     )
 
                                     Row(
@@ -294,15 +311,21 @@ fun NotesApp(
                 Column {
                     OutlinedTextField(
                         value = title,
-                        onValueChange = { title = it },
+                        onValueChange = { value ->
+                            if (value.length <= MAX_TITLE_LENGTH) title = value
+                        },
                         label = { Text("Title") },
+                        supportingText = { Text("${title.length} / $MAX_TITLE_LENGTH") },
                         singleLine = true
                     )
 
                     OutlinedTextField(
                         value = body,
-                        onValueChange = { body = it },
+                        onValueChange = { value ->
+                            if (value.length <= MAX_BODY_LENGTH) body = value
+                        },
                         label = { Text("What would you like to remember?") },
+                        supportingText = { Text("${body.length} / $MAX_BODY_LENGTH") },
                         minLines = 3
                     )
                 }
@@ -318,7 +341,7 @@ fun NotesApp(
                         }
                         closeEditor()
                     },
-                    enabled = title.isNotBlank()
+                    enabled = title.isNotBlank() && body.isNotBlank()
                 ) {
                     Text(if (isEditing) "Save changes" else "Save")
                 }

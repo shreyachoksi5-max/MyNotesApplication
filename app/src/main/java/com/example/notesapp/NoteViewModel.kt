@@ -21,7 +21,7 @@ class NoteViewModel(
     fun addNote(title: String, body: String) {
         val cleanTitle = title.trim()
         val cleanBody = body.trim()
-        if (cleanTitle.isBlank()) return
+        if (cleanTitle.isBlank() || cleanBody.isBlank()) return
 
         viewModelScope.launch {
             repository.addNote(Note(title = cleanTitle, body = cleanBody))
@@ -31,7 +31,7 @@ class NoteViewModel(
     fun updateNote(note: Note, title: String, body: String) {
         val cleanTitle = title.trim()
         val cleanBody = body.trim()
-        if (cleanTitle.isBlank()) return
+        if (cleanTitle.isBlank() || cleanBody.isBlank()) return
 
         viewModelScope.launch {
             repository.updateNote(note.copy(title = cleanTitle, body = cleanBody))

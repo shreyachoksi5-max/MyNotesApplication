@@ -102,30 +102,40 @@ Install it on the selected device or emulator:
 
 The project uses the Gradle wrapper, so a separate Gradle installation is not needed.
 
-## Architecture
+## Database architecture
 
-The app separates Compose UI, app logic, and persistence:
+The app separates the Compose interface, application logic, and local persistence:
 
 ```text
 Compose UI (MainActivity / NotesApp)
-        ↓
+        ↓ user actions and displayed state
 NoteViewModel
-        ↓
+        ↓ validated suspend operations
 NoteRepository
-        ↓
+        ↓ database calls
 NoteDao
         ↓
-Room database (notes_database)
+Room database: notes_database
 ```
 
-- **`Note`** is the Room entity. Its generated `id` is the primary key; `title`, `body`, and `createdAt` store note content and creation time.
-- **`NoteDao`** observes notes and provides Room insert, update, and delete operations.
-- **`NoteRepository`** exposes database operations to the ViewModel.
-- **`NoteViewModel`** validates titles and runs database operations in `viewModelScope`.
-- **`NotesApp`** collects the notes flow and provides the journal, editor, and delete confirmation UI.
-- **`NotesDatabase`** creates the Room database. The 1→2 migration adds `createdAt` with a default value, and the 2→3 migration retains that schema while updating the Room identity hash.
+- **Entity — `Note`:** Room stores each note in the `notes` table. The auto-generated `id` is the primary key. `title` and `body` contain the note text, and `createdAt` stores its creation time.
+- **DAO — `NoteDao`:** Defines the SQL query and database operations. `observeAllNotes()` returns a `Flow<List<Note>>`, ordered by descending ID so newer notes appear first. Insert, update, and delete are suspend functions.
+- **Repository — `NoteRepository`:** Provides the ViewModel with one place to read the notes flow and call DAO operations.
+- **ViewModel — `NoteViewModel`:** Trims and validates note text, then runs database operations in `viewModelScope`. It converts the repository flow to a `StateFlow` for the Compose UI.
+- **Compose UI — `NotesApp`:** Displays the current notes and sends add, edit, and delete actions to the ViewModel.
+- **Database — `NotesDatabase`:** Creates the Room database as a process-wide singleton using the application context. Room persists its data locally, so notes remain after the app closes.
 
-Room’s observable flow keeps the displayed list synchronized with database writes.
+### Updating a note
+
+Tapping **Edit** opens the editor with the selected note’s title and body already filled in. Saving sends the edited values to the ViewModel. The ViewModel trims and validates them, then creates an updated copy of the same note. Its existing ID and creation time are preserved, so Room’s `@Update` operation changes that row instead of creating a new note. The observed notes flow updates the journal after the write.
+
+### Deleting a note
+
+Tapping **Delete** opens a confirmation prompt for the selected note. Cancel closes the prompt without changing the database. Confirming passes that note through the ViewModel and repository to the DAO’s `@Delete` operation. Room removes the row, and the observed notes flow refreshes the journal.
+
+### Schema migrations
+
+The database is named `notes_database` and is currently at schema version 3. Migration 1→2 adds the non-null `createdAt` column with a default value, preserving existing rows. Migration 2→3 does not change the table structure. Registering both migrations lets existing installations upgrade without clearing saved notes.
 
 ## Built with
 

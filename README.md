@@ -52,7 +52,7 @@ Enter the note content and save it to the local database.
 
 After closing and reopening the app, notes saved earlier are still available in the Room-backed journal.
 
-<p align="center"><img src="./screenshots/Screenshot_display.png" alt="Journal showing saved notes after reopening" width="320"></p>
+<p align="center"><img src="./screenshots/Screenshot_20261219_210058.png" alt="Journal showing saved notes after reopening" width="320"></p>
 
 ### Update a note
 

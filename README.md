@@ -34,7 +34,7 @@ NotesApp demonstrates create, read, update, and delete operations backed by a lo
 
 The home screen shows saved notes in newest-first order.
 
-<p align="center"><img src="./screenshots/Screenshot_Dashboard.png" alt="NotesApp journal dashboard" width="320"></p>
+<p align="center"><img src="./screenshots/Screenshot_20261219_210058.png" alt="NotesApp journal dashboard" width="320"></p>
 
 ### Add a note
 

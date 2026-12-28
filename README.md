@@ -29,18 +29,49 @@ Task 3 extends the Task 1 and Task 2 notes app with a real-time online posts fee
 
 ## Screenshots
 
-The existing screenshots show the Task 2 notes flows:
+All screenshots currently stored in the repository are shown below.
 
-- [Notes dashboard](screenshots/Screenshot_Dashboard.png)
-- [Add note](screenshots/Screenshot_addNote.png)
-- [Edit note](screenshots/Screenshot_update.png)
-- [Delete confirmation](screenshots/Screenshot_delete.png)
+### Notes dashboard
 
-Task 3 screenshots to capture from the running emulator:
+<p align="center">
+  <img src="./screenshots/Screenshot_Dashboard.png" alt="NotesApp dashboard" width="300">
+</p>
 
-- Loading state: `screenshots/task3-loading.png`
-- Loaded posts: `screenshots/task3-loaded.png`
-- Network error and retry: `screenshots/task3-error.png`
+### Journal
+
+<p align="center">
+  <img src="./screenshots/Screenshot_20261219_210058.png" alt="Notes journal with saved entries" width="300">
+</p>
+
+### Add note
+
+<p align="center">
+  <img src="./screenshots/Screenshot_addNote.png" alt="Add note form" width="300">
+</p>
+
+### Note ready to save
+
+<p align="center">
+  <img src="./screenshots/Screenshot_adding.png" alt="Note entered and ready to save" width="300">
+</p>
+
+### Saved notes after reopening
+
+<p align="center">
+  <img src="./screenshots/Screenshot_display.png" alt="Saved notes displayed after reopening the app" width="300">
+</p>
+
+### Edit note
+
+<p align="center">
+  <img src="./screenshots/Screenshot_update.png" alt="Edit note with its saved values" width="300">
+</p>
+
+### Delete confirmation
+
+<p align="center">
+  <img src="./screenshots/Screenshot_delete.png" alt="Delete note confirmation dialog" width="300">
+</p>
 
 ## API and architecture
 

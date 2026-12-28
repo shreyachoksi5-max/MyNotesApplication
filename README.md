@@ -11,7 +11,7 @@ A Kotlin and Jetpack Compose app that combines a live REST API feed with local R
 
 ---
 
-## Maincrafts Technology Internship — Task 3
+## Live Posts, Saved Offline
 
 **API Integration, Networking & Dynamic Data Display**
 

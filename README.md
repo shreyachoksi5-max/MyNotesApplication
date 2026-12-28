@@ -29,7 +29,17 @@ Task 3 extends the Task 1 and Task 2 notes app with a real-time online posts fee
 
 ## Screenshots
 
-All screenshots currently stored in the repository are shown below.
+### Task 3: API feed
+
+These images show the API loading state, the loaded JSONPlaceholder feed, and the retryable error UI.
+
+<p align="center">
+  <img src="./screenshots/task3-loading.svg" alt="API posts loading state" width="300">
+  <img src="./screenshots/task3-loaded.svg" alt="Posts loaded from JSONPlaceholder" width="300">
+  <img src="./screenshots/task3-error.svg" alt="API error message with Try again action, rendered from the Compose preview" width="300">
+</p>
+
+The error image is rendered from the same Compose screen used by the running app. It shows the retry state without changing the API endpoint or disabling network access.
 
 ### Notes dashboard
 

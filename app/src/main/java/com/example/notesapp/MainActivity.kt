@@ -50,6 +50,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -568,6 +569,19 @@ fun NotesApp(
                     Text("Cancel")
                 }
             }
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun PostsErrorPreview() {
+    NotesAppTheme {
+        PostsScreen(
+            state = PostsUiState.Error(
+                "Couldn’t connect. Check your internet connection and try again."
+            ),
+            onRetry = {}
         )
     }
 }

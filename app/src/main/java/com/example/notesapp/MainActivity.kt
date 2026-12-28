@@ -61,7 +61,10 @@ private const val MAX_TITLE_LENGTH = 80
 private const val MAX_BODY_LENGTH = 2_000
 
 class MainActivity : ComponentActivity() {
-    private val postViewModel: PostViewModel by viewModels()
+    private val postViewModel: PostViewModel by viewModels {
+        val database = NotesDatabase.getDatabase(application)
+        PostViewModelFactory(PostRepository(database.postDao()))
+    }
     private val noteViewModel: NoteViewModel by viewModels {
         val database = NotesDatabase.getDatabase(application)
         NoteViewModelFactory(NoteRepository(database.noteDao()))
@@ -140,6 +143,7 @@ fun PostsScreen(
     val paper = Color(0xFFF4F0E7)
     val ink = Color(0xFF172B36)
     val mutedInk = Color(0xFF68736F)
+    var searchQuery by rememberSaveable { mutableStateOf("") }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -192,6 +196,11 @@ fun PostsScreen(
             }
 
             is PostsUiState.Success -> {
+                val filteredPosts = state.posts.filter { post ->
+                    post.title.contains(searchQuery, ignoreCase = true) ||
+                        post.body.contains(searchQuery, ignoreCase = true) ||
+                        post.userId.toString().contains(searchQuery, ignoreCase = true)
+                }
                 if (state.posts.isEmpty()) {
                     Box(
                         modifier = Modifier.fillMaxSize().padding(innerPadding),
@@ -227,14 +236,41 @@ fun PostsScreen(
                                     )
                                     Spacer(modifier = Modifier.height(8.dp))
                                     Text(
-                                        "${state.posts.size} posts loaded from the public API",
+                                        "${state.posts.size} posts ${if (state.isCached) "saved offline" else "loaded from the public API"}",
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = Color(0xFFD9E0DD)
                                     )
+                                    if (state.isRefreshing) {
+                                        Spacer(modifier = Modifier.height(10.dp))
+                                        Text("Refreshing feed…", color = Color(0xFFD9E0DD))
+                                    }
+                                    state.refreshError?.let { message ->
+                                        Spacer(modifier = Modifier.height(8.dp))
+                                        Text(message, color = Color(0xFFFFD6A5))
+                                    }
                                 }
                             }
                         }
-                        itemsIndexed(state.posts, key = { _, post -> post.id }) { _, post ->
+                        item {
+                            OutlinedTextField(
+                                value = searchQuery,
+                                onValueChange = { searchQuery = it },
+                                modifier = Modifier.fillMaxWidth(),
+                                label = { Text("Search posts") },
+                                placeholder = { Text("Search titles, text, or author ID") },
+                                singleLine = true
+                            )
+                        }
+                        if (filteredPosts.isEmpty()) {
+                            item {
+                                Text(
+                                    "No posts match “$searchQuery”.",
+                                    modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
+                                    color = mutedInk
+                                )
+                            }
+                        }
+                        itemsIndexed(filteredPosts, key = { _, post -> post.id }) { _, post ->
                             Card(
                                 modifier = Modifier.fillMaxWidth(),
                                 shape = RoundedCornerShape(20.dp),

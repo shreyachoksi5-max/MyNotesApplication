@@ -23,6 +23,9 @@ Task 3 extends the Task 1 and Task 2 notes app with a real-time online posts fee
 - Uses Retrofit suspend functions and Kotlin coroutines for asynchronous network calls.
 - Separates networking into an API interface, Retrofit client, repository, and ViewModel.
 - Displays loading, success, empty, and retryable error states.
+- Searches posts by title, body text, and author ID as you type.
+- Caches successful API responses in Room and shows saved posts when the device is offline.
+- Shows when the feed is using saved data and reports refresh failures without hiding cached posts.
 - Renders each post’s title, body, ID, and author ID in a scrollable Compose list.
 - Keeps the existing Room notes CRUD flow available from the **Notes** tab.
 - Requests the Android `INTERNET` permission; no runtime permission prompt is needed.
@@ -40,6 +43,14 @@ These images show the API loading state, the loaded JSONPlaceholder feed, and th
 </p>
 
 The error image is rendered from the same Compose screen used by the running app. It shows the retry state without changing the API endpoint or disabling network access.
+
+### Search and cached API feed
+
+The Posts screen includes a live search field that filters post titles and bodies. Successful API results are persisted in Room for offline access.
+
+<p align="center">
+  <img src="./screenshots/task3-search-room.svg" alt="Loaded API feed with search and Room-backed posts" width="300">
+</p>
 
 ### Notes dashboard
 
@@ -93,24 +104,26 @@ The error image is rendered from the same Compose screen used by the running app
 PostsScreen (Jetpack Compose)
        ↓ UI state + retry action
 PostViewModel (StateFlow, viewModelScope)
-       ↓ suspend call
-PostRepository
        ↓
-ApiService (Retrofit GET /posts)
-       ↓ Gson
-JSONPlaceholder
+PostRepository ─────────────────┐
+       ↓                         ↓
+ApiService (Retrofit GET /posts) PostDao (Room cache)
+       ↓ Gson                    ↓
+JSONPlaceholder              cached_posts
 ```
 
 - **Post** models the response fields `userId`, `id`, `title`, and `body`.
 - **ApiService** declares the suspend `getPosts()` endpoint.
 - **RetrofitInstance** builds a shared Retrofit client with Gson conversion.
-- **PostRepository** provides the ViewModel with the network operation.
-- **PostViewModel** owns the UI state and runs requests in `viewModelScope`.
-- **PostsScreen** renders loading, error, empty, and successful response states.
+- **PostRepository** refreshes from the API and writes successful responses to Room.
+- **PostDao** exposes cached posts as a Flow and replaces the cache transactionally.
+- **PostViewModel** observes the cache, refreshes in `viewModelScope`, and keeps saved data visible after a failed refresh.
+- **PostsScreen** renders loading, error, offline, empty, and successful response states, with live local search.
+- Room migration 3 → 4 adds the `cached_posts` table while preserving existing notes.
 
 ## Run the app
 
-Open the project in Android Studio, sync Gradle, select an emulator or Android device, and run the **app** configuration. Internet access is needed to load online posts. The Notes tab continues to work offline using Room.
+Open the project in Android Studio, sync Gradle, select an emulator or Android device, and run the **app** configuration. Internet access is needed to load online posts. The Notes tab works offline using Room. The Posts tab also displays its last successfully loaded feed while offline; reconnect and tap **Refresh** to update it.
 
 From the project root, build and install with the Gradle wrapper:
 
@@ -119,9 +132,14 @@ From the project root, build and install with the Gradle wrapper:
 .\gradlew.bat :app:installDebug
 ```
 
-## Optional extensions
+## Optional deliverables
 
-The app keeps the Room notes feature from Task 2. Search/filter and offline post caching can be added as future extensions.
+Both optional Task 3 extensions are implemented:
+
+- **API + Room offline caching:** successful feed responses are stored in the existing Room database. The app reads the saved feed immediately and keeps it visible when a refresh fails.
+- **Search/filter:** the Posts tab filters by post title, body, or author ID as the query is typed.
+
+The cache is replaced transactionally after a successful API response. If the network request fails, the existing cached data remains available.
 
 ## Built with
 

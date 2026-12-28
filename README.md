@@ -3,139 +3,84 @@
 # NotesApp
 ### A little space for what matters.
 
-A local-first notes app built with Kotlin, Jetpack Compose, and Room.
+A Kotlin and Jetpack Compose app that combines a live REST API feed with local Room notes.
 
-**Kotlin** · **Jetpack Compose** · **Material 3** · **Room**
+**Kotlin** · **Jetpack Compose** · **Material 3** · **Retrofit** · **Coroutines** · **Room**
 
 </div>
 
 ---
 
-## Assignment
+## Maincrafts Technology Internship — Task 3
 
-**Implement Room Database and Persistent CRUD Operations (Kotlin + Jetpack Compose)**
+**API Integration, Networking & Dynamic Data Display**
 
-NotesApp demonstrates create, read, update, and delete operations backed by a local Room database. Notes remain stored on the device across app restarts.
-
-## Deliverables
-
-1. **Complete Android project:** the Kotlin and Jetpack Compose project is maintained in the [GitHub repository](https://github.com/shreyachoksi5-max/MyNotesApplication).
-2. **Working Room-based Notes app:** add, read, edit, and delete notes with local persistence.
-3. **Screenshots:**
-   - [Adding a note](screenshots/Screenshot_adding.png) shows a note entered and ready to save.
-   - [App restart with persistent data](screenshots/Screenshot_display.png) shows saved notes available after reopening the app.
-   - Updating a saved note, with the existing values loaded in the editor.
-   - Deleting a note, with the confirmation prompt shown before deletion.
-4. **Database architecture:** this README explains the Room entity, DAO, repository, ViewModel, database, and migration flow below.
-
-## Screenshots
-
-### Journal
-
-The home screen shows saved notes in newest-first order.
-
-<p align="center"><img src="./screenshots/Screenshot_20261219_210058.png" alt="NotesApp journal dashboard" width="320"></p>
-
-### Add a note
-
-Create a note with a required title and body.
-
-<p align="center"><img src="./screenshots/Screenshot_addNote.png" alt="Add a note form" width="320"></p>
-
-### Compose and save
-
-Enter the note content and save it to the local database.
-
-<p align="center"><img src="./screenshots/Screenshot_adding.png" alt="Composing a note before saving" width="320"></p>
-
-### App restart and persistent data
-
-After closing and reopening the app, notes saved earlier are still available in the Room-backed journal.
-
-<p align="center"><img src="./screenshots/Screenshot_20261219_210058.png" alt="Journal showing saved notes after reopening" width="320"></p>
-
-### Update a note
-
-The edit form loads the selected note so its title and body can be changed and saved.
-
-<p align="center"><img src="./screenshots/Screenshot_update.png" alt="Edit note dialog with existing content" width="320"></p>
-
-### Delete a note
-
-The confirmation dialog identifies the selected note and allows the user to cancel or confirm deletion.
-
-<p align="center"><img src="./screenshots/Screenshot_delete.png" alt="Delete note confirmation dialog" width="320"></p>
+Task 3 extends the Task 1 and Task 2 notes app with a real-time online posts feed. The app requests posts from JSONPlaceholder with Retrofit, parses the JSON response into Kotlin data classes with Gson, and displays the results in Jetpack Compose.
 
 ## Features
 
-- **Create:** Add a note with a non-blank title and body.
-- **Read:** Observe all saved notes from Room as a Kotlin `Flow`; the newest notes appear first.
-- **Update:** Edit a saved note’s title or body. Changes are written to Room.
-- **Delete:** Remove a note after confirming the action.
-- **Persistence:** Notes are stored locally in `notes_database` and survive app restarts.
-- **Input validation:** Titles are limited to 80 characters and note bodies to 2,000 characters. Live counters show the current character counts; both fields are required.
-- **Live UI updates:** Compose collects the observable notes flow, so the list refreshes after database changes.
-- **Schema upgrade:** Migrations preserve existing notes while adding the creation timestamp to version 1 databases and upgrading the Room schema.
+- Fetches posts from the public JSONPlaceholder API.
+- Uses Retrofit suspend functions and Kotlin coroutines for asynchronous network calls.
+- Separates networking into an API interface, Retrofit client, repository, and ViewModel.
+- Displays loading, success, empty, and retryable error states.
+- Renders each post’s title, body, ID, and author ID in a scrollable Compose list.
+- Keeps the existing Room notes CRUD flow available from the **Notes** tab.
+- Requests the Android `INTERNET` permission; no runtime permission prompt is needed.
+
+## Screenshots
+
+The existing screenshots show the Task 2 notes flows:
+
+- [Notes dashboard](screenshots/Screenshot_Dashboard.png)
+- [Add note](screenshots/Screenshot_addNote.png)
+- [Edit note](screenshots/Screenshot_update.png)
+- [Delete confirmation](screenshots/Screenshot_delete.png)
+
+Task 3 screenshots to capture from the running emulator:
+
+- Loading state: `screenshots/task3-loading.png`
+- Loaded posts: `screenshots/task3-loaded.png`
+- Network error and retry: `screenshots/task3-error.png`
+
+## API and architecture
+
+**Base URL:** `https://jsonplaceholder.typicode.com/`
+
+**Endpoint:** `GET /posts`
+
+```text
+PostsScreen (Jetpack Compose)
+       ↓ UI state + retry action
+PostViewModel (StateFlow, viewModelScope)
+       ↓ suspend call
+PostRepository
+       ↓
+ApiService (Retrofit GET /posts)
+       ↓ Gson
+JSONPlaceholder
+```
+
+- **Post** models the response fields `userId`, `id`, `title`, and `body`.
+- **ApiService** declares the suspend `getPosts()` endpoint.
+- **RetrofitInstance** builds a shared Retrofit client with Gson conversion.
+- **PostRepository** provides the ViewModel with the network operation.
+- **PostViewModel** owns the UI state and runs requests in `viewModelScope`.
+- **PostsScreen** renders loading, error, empty, and successful response states.
 
 ## Run the app
 
-### Android Studio
+Open the project in Android Studio, sync Gradle, select an emulator or Android device, and run the **app** configuration. Internet access is needed to load online posts. The Notes tab continues to work offline using Room.
 
-1. Open this project in Android Studio.
-2. Let Gradle sync and install the Android SDK required by the project.
-3. Select the **app** run configuration and an emulator or connected Android device.
-4. Select **Run**.
-
-### Command line
-
-From the project root, build the debug APK:
+From the project root, build and install with the Gradle wrapper:
 
 ```powershell
 .\gradlew.bat :app:assembleDebug
-```
-
-Install it on the selected device or emulator:
-
-```powershell
 .\gradlew.bat :app:installDebug
 ```
 
-The project uses the Gradle wrapper, so a separate Gradle installation is not needed.
+## Optional extensions
 
-## Database architecture
-
-The app separates the Compose interface, application logic, and local persistence:
-
-```text
-Compose UI (MainActivity / NotesApp)
-        ↓ user actions and displayed state
-NoteViewModel
-        ↓ validated suspend operations
-NoteRepository
-        ↓ database calls
-NoteDao
-        ↓
-Room database: notes_database
-```
-
-- **Entity — `Note`:** Room stores each note in the `notes` table. The auto-generated `id` is the primary key. `title` and `body` contain the note text, and `createdAt` stores its creation time.
-- **DAO — `NoteDao`:** Defines the SQL query and database operations. `observeAllNotes()` returns a `Flow<List<Note>>`, ordered by descending ID so newer notes appear first. Insert, update, and delete are suspend functions.
-- **Repository — `NoteRepository`:** Provides the ViewModel with one place to read the notes flow and call DAO operations.
-- **ViewModel — `NoteViewModel`:** Trims and validates note text, then runs database operations in `viewModelScope`. It converts the repository flow to a `StateFlow` for the Compose UI.
-- **Compose UI — `NotesApp`:** Displays the current notes and sends add, edit, and delete actions to the ViewModel.
-- **Database — `NotesDatabase`:** Creates the Room database as a process-wide singleton using the application context. Room persists its data locally, so notes remain after the app closes.
-
-### Updating a note
-
-Tapping **Edit** opens the editor with the selected note’s title and body already filled in. Saving sends the edited values to the ViewModel. The ViewModel trims and validates them, then creates an updated copy of the same note. Its existing ID and creation time are preserved, so Room’s `@Update` operation changes that row instead of creating a new note. The observed notes flow updates the journal after the write.
-
-### Deleting a note
-
-Tapping **Delete** opens a confirmation prompt for the selected note. Cancel closes the prompt without changing the database. Confirming passes that note through the ViewModel and repository to the DAO’s `@Delete` operation. Room removes the row, and the observed notes flow refreshes the journal.
-
-### Schema migrations
-
-The database is named `notes_database` and is currently at schema version 3. Migration 1→2 adds the non-null `createdAt` column with a default value, preserving existing rows. Migration 2→3 does not change the table structure. Registering both migrations lets existing installations upgrade without clearing saved notes.
+The app keeps the Room notes feature from Task 2. Search/filter and offline post caching can be added as future extensions.
 
 ## Built with
 
@@ -143,15 +88,13 @@ The database is named `notes_database` and is currently at schema version 3. Mig
 | --- | --- |
 | Language | Kotlin |
 | UI | Jetpack Compose, Material 3 |
-| Local persistence | Room |
-| Observable data | Kotlin Flow |
-| Lifecycle | AndroidX ViewModel |
+| API client | Retrofit 2 |
+| JSON | Gson |
+| Async work | Kotlin Coroutines |
+| State | ViewModel and StateFlow |
+| Local notes | Room |
 | Build | Gradle Kotlin DSL, Version Catalog, KSP |
 
 ---
 
-<div align="center">
-
-Made for thoughts worth keeping.
-
-</div>
+Made for thoughts worth keeping — online and offline.

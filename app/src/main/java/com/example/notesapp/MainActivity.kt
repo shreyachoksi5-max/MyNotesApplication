@@ -22,12 +22,16 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -39,7 +43,9 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -54,6 +60,7 @@ private const val MAX_TITLE_LENGTH = 80
 private const val MAX_BODY_LENGTH = 2_000
 
 class MainActivity : ComponentActivity() {
+    private val postViewModel: PostViewModel by viewModels()
     private val noteViewModel: NoteViewModel by viewModels {
         val database = NotesDatabase.getDatabase(application)
         NoteViewModelFactory(NoteRepository(database.noteDao()))
@@ -65,12 +72,199 @@ class MainActivity : ComponentActivity() {
         setContent {
             NotesAppTheme {
                 val notes by noteViewModel.notes.collectAsState()
-                NotesApp(
+                val postsState by postViewModel.uiState.collectAsState()
+                Task3App(
                     notes = notes,
+                    postsState = postsState,
+                    onFetchPosts = postViewModel::fetchPosts,
                     onAddNote = noteViewModel::addNote,
                     onUpdateNote = noteViewModel::updateNote,
                     onDeleteNote = noteViewModel::deleteNote
                 )
+            }
+        }
+    }
+}
+
+@Composable
+fun Task3App(
+    notes: List<Note>,
+    postsState: PostsUiState,
+    onFetchPosts: () -> Unit,
+    onAddNote: (String, String) -> Unit,
+    onUpdateNote: (Note, String, String) -> Unit,
+    onDeleteNote: (Note) -> Unit
+) {
+    var selectedTab by rememberSaveable { mutableStateOf(0) }
+
+    Scaffold(
+        bottomBar = {
+            NavigationBar {
+                NavigationBarItem(
+                    selected = selectedTab == 0,
+                    onClick = { selectedTab = 0 },
+                    icon = { Text("API") },
+                    label = { Text("Posts") }
+                )
+                NavigationBarItem(
+                    selected = selectedTab == 1,
+                    onClick = { selectedTab = 1 },
+                    icon = { Text("✎") },
+                    label = { Text("Notes") }
+                )
+            }
+        }
+    ) { padding ->
+        Box(modifier = Modifier.fillMaxSize().padding(padding)) {
+            if (selectedTab == 0) {
+                PostsScreen(state = postsState, onRetry = onFetchPosts)
+            } else {
+                NotesApp(
+                    notes = notes,
+                    onAddNote = onAddNote,
+                    onUpdateNote = onUpdateNote,
+                    onDeleteNote = onDeleteNote
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun PostsScreen(
+    state: PostsUiState,
+    onRetry: () -> Unit
+) {
+    val paper = Color(0xFFF4F0E7)
+    val ink = Color(0xFF172B36)
+    val mutedInk = Color(0xFF68736F)
+
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        containerColor = paper,
+        topBar = {
+            TopAppBar(
+                title = { Text("Community posts", fontWeight = FontWeight.Bold) },
+                actions = {
+                    TextButton(onClick = onRetry) {
+                        Text("Refresh")
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = paper,
+                    titleContentColor = ink
+                )
+            )
+        }
+    ) { innerPadding ->
+        when (state) {
+            PostsUiState.Loading -> {
+                Column(
+                    modifier = Modifier.fillMaxSize().padding(innerPadding),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    CircularProgressIndicator(color = Color(0xFF71958B))
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text("Loading posts…", color = mutedInk)
+                }
+            }
+
+            is PostsUiState.Error -> {
+                Column(
+                    modifier = Modifier.fillMaxSize().padding(innerPadding).padding(28.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Text(
+                        text = "We couldn’t reach the feed",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = ink,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(state.message, color = mutedInk)
+                    Spacer(modifier = Modifier.height(20.dp))
+                    Button(onClick = onRetry) { Text("Try again") }
+                }
+            }
+
+            is PostsUiState.Success -> {
+                if (state.posts.isEmpty()) {
+                    Box(
+                        modifier = Modifier.fillMaxSize().padding(innerPadding),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text("No posts are available right now.", color = mutedInk)
+                    }
+                } else {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize().padding(innerPadding),
+                        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 18.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        item {
+                            Surface(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(24.dp),
+                                color = ink
+                            ) {
+                                Column(modifier = Modifier.padding(22.dp)) {
+                                    Text(
+                                        "LIVE FROM JSONPLACEHOLDER",
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = Color(0xFFD9C9A8),
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                    Spacer(modifier = Modifier.height(10.dp))
+                                    Text(
+                                        "A world of ideas,\non your feed.",
+                                        style = MaterialTheme.typography.headlineMedium,
+                                        color = Color.White,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    Text(
+                                        "${state.posts.size} posts loaded from the public API",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = Color(0xFFD9E0DD)
+                                    )
+                                }
+                            }
+                        }
+                        itemsIndexed(state.posts, key = { _, post -> post.id }) { _, post ->
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(20.dp),
+                                colors = CardDefaults.cardColors(containerColor = Color.White),
+                                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                            ) {
+                                Column(modifier = Modifier.padding(18.dp)) {
+                                    Text(
+                                        "POST ${post.id.toString().padStart(2, '0')}  ·  AUTHOR ${post.userId}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = Color(0xFF71958B),
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    Text(
+                                        post.title.replaceFirstChar { it.uppercase() },
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = ink,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                    Spacer(modifier = Modifier.height(6.dp))
+                                    Text(
+                                        post.body.replaceFirstChar { it.uppercase() },
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = mutedInk
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
     }
